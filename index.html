@@ -1,1 +1,805 @@
-123
+
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Полтавський Петровський кадетський корпус — Історичний лонгрід</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-paper: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-dark: #181B20;
+      --ink-main: #1F242B;
+      --ink-muted: #5A6270;
+      --terracotta: #9E3B2B;
+      --terracotta-dark: #7D2C1F;
+      --brass: #B89348;
+      --border-warm: #E6DFD3;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .drop-cap::first-letter {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      float: left;
+      font-size: 3.75rem;
+      line-height: 0.85;
+      padding-right: 0.65rem;
+      padding-top: 0.25rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    /* Before/After interactive slider */
+    .ba-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 1rem;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      background: #181B20;
+      box-shadow: 0 20px 50px rgba(24, 27, 32, 0.18);
+    }
+
+    .ba-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ba-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .ba-before-layer {
+      clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+      z-index: 2;
+    }
+
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos, 50%);
+      width: 3px;
+      background: #FFFFFF;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--pos, 50%);
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      cursor: ew-resize;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ba-handle:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: var(--terracotta-dark);
+    }
+
+    .ba-range-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 6;
+      margin: 0;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 1.15rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 2px;
+      background: var(--border-warm);
+    }
+
+    @media (min-width: 768px) {
+      .timeline-line {
+        left: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#9E3B2B] selection:text-white">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-[#E6DFD3] z-50">
+    <div id="read-progress" class="h-full bg-[#9E3B2B] transition-all duration-100" style="width: 0%;"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-1 z-40 mx-auto max-w-6xl px-4">
+    <nav class="bg-white/90 backdrop-blur-md border border-[#E6DFD3] rounded-2xl shadow-sm px-4 sm:px-6 py-3 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 text-[#1F242B] hover:text-[#9E3B2B] transition-colors">
+        <span class="w-8 h-8 rounded-lg bg-[#9E3B2B] text-white flex items-center justify-center font-editorial font-bold text-lg">П</span>
+        <span class="font-semibold text-sm sm:text-base tracking-tight">Кадетський корпус</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-[#5A6270]">
+        <a href="#history" class="hover:text-[#9E3B2B] transition-colors">Історія</a>
+        <a href="#before-after" class="hover:text-[#9E3B2B] transition-colors">До і Після</a>
+        <a href="#architecture" class="hover:text-[#9E3B2B] transition-colors">Архітектура</a>
+        <a href="#people" class="hover:text-[#9E3B2B] transition-colors">Постаті</a>
+        <a href="#gallery" class="hover:text-[#9E3B2B] transition-colors">Фото</a>
+        <a href="#video" class="hover:text-[#9E3B2B] transition-colors">Відео</a>
+      </div>
+
+      <button id="mobile-menu-btn" type="button" aria-label="Відкрити меню" class="md:hidden p-2 rounded-lg text-[#1F242B] hover:bg-[#FAF7F2]">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden mt-2 bg-white border border-[#E6DFD3] rounded-2xl shadow-lg p-4 flex-col gap-2 text-sm font-medium">
+      <a href="#history" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Історія та хронологія</a>
+      <a href="#before-after" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Інтерактив: До і Після</a>
+      <a href="#architecture" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Архітектура й навчання</a>
+      <a href="#people" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Видатні постаті</a>
+      <a href="#gallery" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Фотогалерея</a>
+      <a href="#video" class="mobile-nav-link px-3 py-2 rounded-lg hover:bg-[#FAF7F2]">Відеосюжети</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative mt-4 mx-auto max-w-6xl px-4">
+    <div class="relative rounded-3xl overflow-hidden bg-[#181B20] text-white shadow-2xl min-h-[480px] sm:min-h-[540px] flex items-end">
+      <img
+        referrerpolicy="no-referrer"
+        src="https://upload.wikimedia.org/wikipedia/commons/4/46/%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%9F%D0%BE%D0%BB%D1%82%D0%B0%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%B4%D0%B5%D1%82%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81.jpg"
+        alt="Оригінальна архівна світлина Полтавського Петровського кадетського корпусу"
+        class="absolute inset-0 w-full h-full object-cover opacity-55"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#121418] via-[#121418]/65 to-transparent"></div>
+
+      <div class="relative z-10 p-6 sm:p-10 md:p-14 max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B89348]/20 border border-[#B89348]/50 text-[#F3DFA8] text-xs font-semibold uppercase tracking-wider mb-4">
+          <span>Пам'ятка архітектури національного значення № 577/5</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.05] tracking-tight mb-4">
+          Полтавський Петровський кадетський корпус
+        </h1>
+        <p class="text-base sm:text-lg text-gray-200 max-w-2xl leading-relaxed mb-8">
+          Найстаріший та найпрестижніший кадетський навчальний заклад на теренах сучасної України, що став архітектурною домінантою Круглої площі у Полтаві — від імперської величі XIX століття до боротьби за порятунок у XXI столітті.
+        </p>
+
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-6 border-t border-white/15">
+          <div>
+            <div class="text-2xl sm:text-3xl font-editorial font-bold text-[#F3DFA8]">1835–1840</div>
+            <div class="text-xs text-gray-300">Роки спорудження</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-editorial font-bold text-[#F3DFA8]">132 м</div>
+            <div class="text-xs text-gray-300">Довжина головного фасаду</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-editorial font-bold text-[#F3DFA8]">500+</div>
+            <div class="text-xs text-gray-300">Кадетів одночасно</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-editorial font-bold text-[#F3DFA8]">1995</div>
+            <div class="text-xs text-gray-300">Останній випуск училища</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Editorial Content -->
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 pt-12 pb-20 space-y-20">
+
+    <!-- Lead & History Section -->
+    <section id="history" class="space-y-8">
+      <div class="space-y-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ I · Походження та доля</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">Стріла на Круглій площі: два століття історії</h2>
+      </div>
+
+      <div class="space-y-5 text-base sm:text-lg text-[#2D333B]">
+        <p class="drop-cap">
+          Ініціатива відкрити кадетський корпус у Полтаві належала подружжю князя Миколи та княгині Варвари Рєпніних-Волконських. Указ про заснування закладу вийшов 1 лютого 1830 року, а наказом від 5 січня 1836 року корпус отримав назву «Петровського» — на згадку про Полтавську битву. Навчатися тут мали нащадки козацької старшини та дворянства Полтавської, Чернігівської, Катеринославської та Харківської губерній.
+        </p>
+        <p>
+          Перший камінь у фундамент майбутньої будівлі заклали 27 червня 1835 року за проєктом архітектора Миколи Бонч-Бруєвича. За п'ять років монументальну споруду в стилі пізнього класицизму завершили, і 6 грудня 1840 року відбулося урочисте відкриття: перші 36 кадетів сіли за парти вже 17 грудня. Згодом кількість вихованців зросла до 400–500 осіб.
+        </p>
+        <blockquote class="my-8 pl-6 border-l-4 border-[#9E3B2B] bg-white p-6 rounded-r-2xl shadow-sm">
+          <p class="font-editorial italic text-xl sm:text-2xl text-[#1F242B] leading-snug">
+            «У полтавському корпусі кадети виховувалися на творчості Миколи Гоголя, Івана Котляревського, Дмитра Бортнянського, Миколи Лисенка. Практично всі полтавські кадети знали українську мову, у закладі часто ставили українські вистави та співали українські пісні».
+          </p>
+          <footer class="mt-3 text-xs font-medium text-[#5A6270] uppercase tracking-wider">
+            За матеріалами історичних досліджень та Вікіпедії
+          </footer>
+        </blockquote>
+      </div>
+
+      <!-- Interactive Timeline -->
+      <div class="bg-white border border-[#E6DFD3] rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-2xl font-bold text-[#1F242B]">Хронологія ключових подій</h3>
+            <p class="text-sm text-[#5A6270]">Оберіть історичний період для фільтрації подій</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="timeline-filters">
+            <button type="button" data-era="all" class="era-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#9E3B2B] text-white transition-colors">Усі етапи</button>
+            <button type="button" data-era="imperial" class="era-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FAF7F2] text-[#5A6270] hover:bg-[#E6DFD3] transition-colors">XIX ст.</button>
+            <button type="button" data-era="xx" class="era-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FAF7F2] text-[#5A6270] hover:bg-[#E6DFD3] transition-colors">XX ст.</button>
+            <button type="button" data-era="modern" class="era-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FAF7F2] text-[#5A6270] hover:bg-[#E6DFD3] transition-colors">Незалежність</button>
+          </div>
+        </div>
+
+        <div class="relative pl-10 sm:pl-12 space-y-6" id="timeline-list">
+          <div class="timeline-line"></div>
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Before & After Section -->
+    <section id="before-after" class="space-y-6">
+      <div class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ II · Інтерактивне зіставлення</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">До і Після: прокрутіть повзунок вбік</h2>
+        <p class="text-sm sm:text-base text-[#5A6270]">
+          Потягніть розділювач ліворуч або праворуч, щоб порівняти первісний вигляд споруди XIX століття з теракотово-білим контрастом і куполом та її сучасний аварійний стан після десятиліть простою та пожеж.
+        </p>
+      </div>
+
+      <!-- Slider Container -->
+      <div class="space-y-4">
+        <div class="ba-wrapper" id="ba-container" style="--pos: 50%;">
+          <!-- After Layer (Base) -->
+          <div class="ba-layer">
+            <img
+              referrerpolicy="no-referrer"
+              src="https://savepoltava.city/wp-content/uploads/2017/08/20170828-DSC_2067-1024x681.jpg"
+              alt="Сучасний аварійний стан Полтавського кадетського корпусу"
+            />
+            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/70 backdrop-blur-sm text-white text-xs font-semibold tracking-wide z-3">
+              ПІСЛЯ · 2020-ті (занепад і втрата купола)
+            </span>
+          </div>
+
+          <!-- Before Layer (Clipped) -->
+          <div class="ba-layer ba-before-layer">
+            <img
+              referrerpolicy="no-referrer"
+              src="https://upload.wikimedia.org/wikipedia/commons/4/46/%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%9F%D0%BE%D0%BB%D1%82%D0%B0%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%B4%D0%B5%D1%82%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81.jpg"
+              alt="Історичний вигляд Полтавського Петровського кадетського корпусу у XIX ст."
+            />
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#9E3B2B]/90 backdrop-blur-sm text-white text-xs font-semibold tracking-wide">
+              ДО · XIX ст. (первісний вигляд)
+            </span>
+          </div>
+
+          <!-- Divider & Handle -->
+          <div class="ba-divider"></div>
+          <div class="ba-handle" aria-hidden="true">
+            <i data-lucide="chevrons-left-right" class="w-5 h-5"></i>
+          </div>
+
+          <!-- Accessible Range Control -->
+          <input
+            id="ba-range"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Повзунок порівняння фото До і Після"
+            class="ba-range-overlay"
+          />
+        </div>
+
+        <!-- Preset Quick Buttons & Readout -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E6DFD3] rounded-2xl px-4 py-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-pos="100" class="ba-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF7F2] hover:bg-[#9E3B2B] hover:text-white transition-colors">
+              100% До (XIX ст.)
+            </button>
+            <button type="button" data-pos="50" class="ba-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#9E3B2B] text-white transition-colors">
+              50 / 50
+            </button>
+            <button type="button" data-pos="0" class="ba-preset px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF7F2] hover:bg-[#9E3B2B] hover:text-white transition-colors">
+              100% Після (Сучасність)
+            </button>
+          </div>
+          <div class="text-xs text-[#5A6270] font-medium">
+            Позиція порівняння: <span id="ba-percent" class="text-[#1F242B] font-bold">50%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Cadet Life Tabs -->
+    <section id="architecture" class="space-y-6">
+      <div class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ III · Архітектура та побут</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">Як була влаштована головна споруда Круглої площі</h2>
+      </div>
+
+      <div class="bg-white border border-[#E6DFD3] rounded-3xl overflow-hidden shadow-sm">
+        <div class="flex flex-wrap border-b border-[#E6DFD3] bg-[#FAF7F2]" id="arch-tabs">
+          <button type="button" data-tab="arch" class="arch-tab-btn flex-1 min-w-[160px] px-5 py-4 text-sm font-semibold border-b-2 border-[#9E3B2B] text-[#9E3B2B] bg-white transition-colors">
+            Архітектура ансамблю
+          </button>
+          <button type="button" data-tab="study" class="arch-tab-btn flex-1 min-w-[160px] px-5 py-4 text-sm font-semibold border-b-2 border-transparent text-[#5A6270] hover:text-[#1F242B] transition-colors">
+            Освіта й побут кадетів
+          </button>
+          <button type="button" data-tab="rescue" class="arch-tab-btn flex-1 min-w-[160px] px-5 py-4 text-sm font-semibold border-b-2 border-transparent text-[#5A6270] hover:text-[#1F242B] transition-colors">
+            Порятунок і реставрація
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8" id="arch-tab-content">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Notable Alumni & Teachers -->
+    <section id="people" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ IV · Люди корпусу</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">Видатні вихованці та викладачі</h2>
+        </div>
+        <div class="flex flex-wrap gap-2" id="people-filters">
+          <button type="button" data-cat="all" class="people-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#9E3B2B] text-white transition-colors">Усі</button>
+          <button type="button" data-cat="military" class="people-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E6DFD3] text-[#5A6270] hover:border-[#9E3B2B] transition-colors">Діячі УНР та УД</button>
+          <button type="button" data-cat="culture" class="people-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E6DFD3] text-[#5A6270] hover:border-[#9E3B2B] transition-colors">Мистецтво</button>
+          <button type="button" data-cat="science" class="people-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E6DFD3] text-[#5A6270] hover:border-[#9E3B2B] transition-colors">Наука і викладачі</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="people-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Photo Gallery Section -->
+    <section id="gallery" class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ V · Архів та сучасність</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">Фотогалерея</h2>
+        <p class="text-sm text-[#5A6270]">Натисніть на будь-яку світлину, щоб переглянути її у збільшеному форматі.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" id="gallery-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Video Section -->
+    <section id="video" class="space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#9E3B2B]">Розділ VI · Відеохроніка</p>
+        <h2 class="text-3xl sm:text-4xl font-bold text-[#1F242B]">Відеосюжети про Кадетський корпус</h2>
+        <p class="text-sm text-[#5A6270]">Оберіть сюжет зі списку нижче для перегляду у вбудованому плеєрі.</p>
+      </div>
+
+      <div class="bg-[#181B20] text-white rounded-3xl overflow-hidden shadow-xl">
+        <div class="aspect-video w-full bg-black">
+          <iframe
+            id="yt-player"
+            class="w-full h-full"
+            src="https://www.youtube.com/embed/YTZZJlQDVY4"
+            title="Петровський Полтавський кадетський корпус"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 id="yt-current-title" class="text-xl sm:text-2xl font-bold text-white">Петровський Полтавський кадетський корпус</h3>
+              <p id="yt-current-meta" class="text-xs text-gray-400 mt-0.5">mistotvpoltava · 10:39</p>
+            </div>
+            <a
+              id="yt-external-link"
+              href="https://www.youtube.com/watch?v=YTZZJlQDVY4"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#9E3B2B] hover:bg-[#7D2C1F] text-white text-xs font-semibold transition-colors shrink-0"
+            >
+              <span>Дивитися на YouTube</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-white/10" id="video-playlist">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E6DFD3] bg-white py-10 px-4">
+    <div class="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5A6270]">
+      <div>
+        <div class="font-editorial text-lg font-bold text-[#1F242B]">Полтавський Петровський кадетський корпус</div>
+        <p class="mt-1">Адреса пам'ятки: м. Полтава, вул. Соборності, 42 (Кругла площа)</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://uk.wikipedia.org/wiki/%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%9F%D0%BE%D0%BB%D1%82%D0%B0%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%B4%D0%B5%D1%82%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#9E3B2B]">Вікіпедія</a>
+        <a href="https://suspilne.media/poltava/43447-185-rokiv-kadetskomu-korpusu-v-poltavi-top-10-faktiv-pro-zaklad/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#9E3B2B]">Суспільне Полтава</a>
+        <a href="https://savepoltava.city/projects/petrovskyj-poltavskyj-kadetskyj-korpus/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#9E3B2B]">#SavePoltava</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm items-center justify-center p-4">
+    <button id="lightbox-close" type="button" aria-label="Закрити" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <div class="max-w-4xl w-full space-y-3 text-center">
+      <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-auto mx-auto rounded-xl shadow-2xl object-contain" />
+      <div id="lightbox-caption" class="text-sm text-gray-200 font-medium"></div>
+    </div>
+  </div>
+
+  <script>
+    // Data grounded in retrieved sources
+    const TIMELINE_EVENTS = [
+      { year: '1 лютого 1830', era: 'imperial', title: 'Указ про заснування', desc: 'За ініціативи Миколи та Варвари Рєпніних-Волконських видано указ про створення кадетського корпусу в Полтаві.' },
+      { year: '27 червня 1835', era: 'imperial', title: 'Закладення першого каменя', desc: 'У річницю Полтавської битви розпочато будівництво за проєктом архітектора Миколи Бонч-Бруєвича.' },
+      { year: '6 грудня 1840', era: 'imperial', title: 'Офіційне відкриття закладу', desc: 'Корпус відкрито у присутності генерал-губернатора; 17 грудня перші 36 кадетів розпочали навчання.' },
+      { year: '1865–1882', era: 'imperial', title: 'Військова гімназія та реформа', desc: 'У межах реформи Дмитра Мілютіна заклад перейменували на військову гімназію; у 1882 році повернули статус кадетського корпусу.' },
+      { year: '1918–1919', era: 'xx', title: 'Українська Держава та евакуація', desc: 'За Гетьманату Павла Скоропадського діяв як навчальний заклад Української Держави. У листопаді 1919 року остаточно закритий та евакуйований до Сербії.' },
+      { year: '1920–1995', era: 'xx', title: 'Піхотна школа та ПВЗРККУ', desc: 'З 1920 р. тут діяла піхотна школа (де навчався М. Ватутін), а з 1958 по 1995 р. — Полтавське вище зенітне ракетне командне училище.' },
+      { year: '26 грудня 2004', era: 'modern', title: 'Продаж у приватні руки', desc: 'Полтавська міськрада продала пам\'ятку архітектури національного значення приватній структурі (ПП «Авна Трейдінг»).' },
+      { year: '17 вересня 2006', era: 'modern', title: 'Масштабна пожежа', desc: 'Пожежа знищила купол будівлі; у 2016–2017 роках у занедбаній споруді фіксували повторні підпали.' },
+      { year: '2015–2019', era: 'modern', title: 'Повернення державі', desc: 'У 2015 р. суд повернув корпус у власність міста, а у 2019 р. споруду передали на баланс Державної судової адміністрації України.' },
+      { year: '2020–2025', era: 'modern', title: 'Протиаварійні кроки та обстеження', desc: 'У 2020 р. демонтовано аварійну покрівлю та встановлено огорожу; у 2025 р. проведено тендер на протиаварійне обстеження (499 тис. грн).' }
+    ];
+
+    const ARCH_TABS = {
+      arch: {
+        title: 'Монументальний класицизм Миколи Бонч-Бруєвича',
+        points: [
+          { label: 'Габарити та план', text: 'Триповерхова мурована будівля Т-подібного планування з довжиною головного фасаду 132 метри — найбільша споруда ансамблю Круглої площі.' },
+          { label: 'Символічна форма', text: 'У плані корпус має форму стріли, що символічно вказує в напрямку поля Полтавської битви.' },
+          { label: 'Головний портик', text: 'Вісь симетрії акцентовано восьмиколонним портиком римо-доричного ордера, який спирається на рустовану аркаду першого поверху й увінчаний трикутним фронтоном.' },
+          { label: 'Первісна палітра та храм', text: 'Первісно стіни не були потиньковані: суворий образ створював контраст червоної теракотової цегли й білих деталей. Усередині діяла домова Сампсоніївська церква.' }
+        ]
+      },
+      study: {
+        title: 'Сім років вишколу, науки та мистецтва',
+        points: [
+          { label: 'Набір та структура', text: 'Набирали хлопців віком від 10 до 18 років (переважно дітей офіцерів і дворян). У строю корпус складав батальйон із чотирьох рот: гренадерської, двох мушкетних та неранжированої.' },
+          { label: 'Триступеневий курс', text: 'Навчальна програма поділялася на підготовчий (1 рік), загальний (5 років) та спеціальний (3 роки) курси, а згодом тривала 7 років.' },
+          { label: 'Позакласні дисципліни', text: 'Крім точних і військових наук, кадети вивчали фехтування, плавання, гімнастику, музику, співи й танці, а верхову їзду відпрацьовували на кінній базі в Жуках.' },
+          { label: 'Український культурний контекст', text: 'У стінах закладу звучала українська мова, ставилися українські вистави й пісні, а творчість Котляревського, Гоголя та Лисенка була частиною виховання.' }
+        ]
+      },
+      rescue: {
+        title: 'Боротьба за збереження пам’ятки № 577/5',
+        points: [
+          { label: 'Занепад після 1995 року', text: 'Після розформування зенітного ракетного училища у 1995 р. будівля залишилася без господаря й почала стрімко руйнуватися.' },
+          { label: 'Громадський спротив', text: 'Полтавський краєзнавець Борис Трістанов та «Комітет з порятунку будівлі Кадетського корпусу» роками домагалися повернення пам\'ятки з приватної власності.' },
+          { label: 'Втрати від пожеж', text: 'Пожежа 17 вересня 2006 року знищила центральний купол, а підпали 2016–2017 років погіршили стан перекриттів.' },
+          { label: 'Сучасні плани', text: 'З 2019 р. будівля перебуває на балансі Державної судової адміністрації. У 2020 р. проведено першочергове розчищення покрівлі, а в 2025 р. замовлено нове протиаварійне обстеження.' }
+        ]
+      }
+    };
+
+    const PEOPLE = [
+      { name: 'Микола Ярошенко', role: 'Художник-передвижник, генерал-майор', cat: 'culture', note: 'Видатний маляр-жанрист і портретист, випускник Полтавського кадетського корпусу.' },
+      { name: 'Дмитро Ахшарумов', role: 'Скрипаль, диригент, педагог', cat: 'culture', note: 'Організатор симфонічного оркестру в Полтаві та Полтавського музичного училища.' },
+      { name: 'Микола Бутович', role: 'Живописець, графік, старшина Армії УНР', cat: 'culture', note: 'Майстер українського модерного мистецтва та мемуарист, вихованець корпусу.' },
+      { name: 'Олександр Безкровний', role: 'Генерал-значковий Армії Української Держави', cat: 'military', note: 'Один із провідних військових діячів доби Української Держави.' },
+      { name: 'Борис Бобровський', role: 'Генерал-поручник Армії УНР', cat: 'military', note: 'Випускник корпусу, який присвятив службу розбудові українського війська.' },
+      { name: 'Олександр Сливинський', role: 'Полковник Армії УНР та УД', cat: 'military', note: 'Начальник Генерального штабу Армії Української Держави у 1918 році.' },
+      { name: 'Іван Павловський', role: 'Історик-архівіст, викладач (1874–1919)', cat: 'science', note: 'Автор фундаментального історичного нарису про Полтавський кадетський корпус.' },
+      { name: 'Дмитро Пильчиков', role: 'Педагог, культурний діяч (1846–1864)', cat: 'science', note: 'Викладав історію у корпусі, учасник Кирило-Мефодіївського братства.' },
+      { name: 'Олексій Бутовський', role: 'Спортивний функціонер, співзасновник МОК', cat: 'science', note: 'Один із засновників Міжнародного олімпійського комітету та піонер фізичного виховання.' }
+    ];
+
+    const GALLERY_ITEMS = [
+      {
+        src: 'https://upload.wikimedia.org/wikipedia/commons/5/5f/The_building_of_the_former_Poltava_Cadet_Corps.jpg',
+        caption: 'Головний восьмиколонний портик римо-доричного ордера (Вікісховище)',
+        tag: 'Фасад'
+      },
+      {
+        src: 'https://upload.wikimedia.org/wikipedia/commons/4/46/%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%9F%D0%BE%D0%BB%D1%82%D0%B0%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%B0%D0%B4%D0%B5%D1%82%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81.jpg',
+        caption: 'Архівна поштова листівка Полтавського кадетського корпусу',
+        tag: 'Архівне фото'
+      },
+      {
+        src: 'https://avg.world/wp-content/uploads/2021/02/avg_kadetskyy_korpus_lystivka.jpg',
+        caption: 'Листівка № 38: восьмиколонний портик та кадети біля головного входу',
+        tag: 'Листівка'
+      },
+      {
+        src: 'https://i1.poltava.to/uploads/2021/11/2021-11-22/kadetskiy.jpg',
+        caption: 'Аерофотозйомка Т-подібного корпусу в сучасному стані (вигляд згори)',
+        tag: 'Сучасний стан'
+      }
+    ];
+
+    const VIDEOS = [
+      { id: 'YTZZJlQDVY4', title: 'Петровський Полтавський кадетський корпус', channel: 'mistotvpoltava', duration: '10:39' },
+      { id: 'Kvm51IJ2j40', title: 'Кадетський корпус: нове життя історичної будівлі', channel: 'Трибуна — твоє медіа', duration: '05:21' },
+      { id: 'ojSp2u099_8', title: 'Історія кадетського корпусу у Полтаві', channel: 'Полтавське Обласне Телебачення', duration: '00:57' },
+      { id: 'Fkuzs2nX3lM', title: 'Архітектор Оксана Бєлявська про Кадетський корпус', channel: 'Новини Полтавщини', duration: '01:13' }
+    ];
+
+    // 1. Reading progress bar
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      document.getElementById('read-progress').style.width = pct + '%';
+    });
+
+    // 2. Mobile menu toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      mobileMenu.classList.toggle('flex');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.classList.remove('flex');
+      });
+    });
+
+    // 3. Timeline rendering & filtering
+    function renderTimeline(era) {
+      const list = document.getElementById('timeline-list');
+      const filtered = era === 'all' ? TIMELINE_EVENTS : TIMELINE_EVENTS.filter(e => e.era === era);
+      const lineHtml = '<div class="timeline-line"></div>';
+      const itemsHtml = filtered.map(item => `
+        <div class="relative group">
+          <span class="absolute -left-[2.15rem] sm:-left-[2.45rem] top-1.5 w-4 h-4 rounded-full bg-white border-4 border-[#9E3B2B] group-hover:scale-110 transition-transform"></span>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#9E3B2B]">${item.year}</div>
+          <h4 class="text-lg font-bold text-[#1F242B] mt-0.5">${item.title}</h4>
+          <p class="text-sm text-[#5A6270] mt-1">${item.desc}</p>
+        </div>
+      `).join('');
+      list.innerHTML = lineHtml + itemsHtml;
+    }
+
+    document.querySelectorAll('.era-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.era-btn').forEach(b => {
+          b.classList.remove('bg-[#9E3B2B]', 'text-white');
+          b.classList.add('bg-[#FAF7F2]', 'text-[#5A6270]');
+        });
+        btn.classList.add('bg-[#9E3B2B]', 'text-white');
+        btn.classList.remove('bg-[#FAF7F2]', 'text-[#5A6270]');
+        renderTimeline(btn.dataset.era);
+      });
+    });
+
+    // 4. Before / After interactive slider
+    const baContainer = document.getElementById('ba-container');
+    const baRange = document.getElementById('ba-range');
+    const baPercent = document.getElementById('ba-percent');
+    const baPresets = document.querySelectorAll('.ba-preset');
+
+    function updateSlider(val) {
+      const clamped = Math.min(100, Math.max(0, Number(val)));
+      baContainer.style.setProperty('--pos', clamped + '%');
+      baRange.value = clamped;
+      baPercent.textContent = Math.round(clamped) + '%';
+      baPresets.forEach(p => {
+        if (Number(p.dataset.pos) === Math.round(clamped)) {
+          p.classList.add('bg-[#9E3B2B]', 'text-white');
+          p.classList.remove('bg-[#FAF7F2]');
+        } else {
+          p.classList.remove('bg-[#9E3B2B]', 'text-white');
+          p.classList.add('bg-[#FAF7F2]');
+        }
+      });
+    }
+
+    baRange.addEventListener('input', (e) => updateSlider(e.target.value));
+    baPresets.forEach(btn => {
+      btn.addEventListener('click', () => updateSlider(btn.dataset.pos));
+    });
+
+    // 5. Architecture & study tabs
+    function renderArchTab(key) {
+      const data = ARCH_TABS[key];
+      const container = document.getElementById('arch-tab-content');
+      container.innerHTML = `
+        <h3 class="text-2xl font-bold text-[#1F242B] mb-5">${data.title}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${data.points.map(pt => `
+            <div class="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E6DFD3]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#9E3B2B] mb-1">${pt.label}</div>
+              <p class="text-sm text-[#2D333B]">${pt.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.arch-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arch-tab-btn').forEach(b => {
+          b.classList.remove('border-[#9E3B2B]', 'text-[#9E3B2B]', 'bg-white');
+          b.classList.add('border-transparent', 'text-[#5A6270]');
+        });
+        btn.classList.add('border-[#9E3B2B]', 'text-[#9E3B2B]', 'bg-white');
+        btn.classList.remove('border-transparent', 'text-[#5A6270]');
+        renderArchTab(btn.dataset.tab);
+      });
+    });
+
+    // 6. Notable people cards
+    function renderPeople(cat) {
+      const grid = document.getElementById('people-grid');
+      const filtered = cat === 'all' ? PEOPLE : PEOPLE.filter(p => p.cat === cat);
+      grid.innerHTML = filtered.map(p => `
+        <article class="bg-white border border-[#E6DFD3] rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div class="text-xs font-semibold text-[#9E3B2B] mb-1">${p.role}</div>
+          <h3 class="text-xl font-bold text-[#1F242B] mb-2">${p.name}</h3>
+          <p class="text-sm text-[#5A6270]">${p.note}</p>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.people-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.people-btn').forEach(b => {
+          b.classList.remove('bg-[#9E3B2B]', 'text-white');
+          b.classList.add('bg-white', 'border', 'border-[#E6DFD3]', 'text-[#5A6270]');
+        });
+        btn.classList.add('bg-[#9E3B2B]', 'text-white');
+        btn.classList.remove('bg-white', 'border', 'border-[#E6DFD3]', 'text-[#5A6270]');
+        renderPeople(btn.dataset.cat);
+      });
+    });
+
+    // 7. Gallery & Lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxImg.alt = caption;
+      lightboxCaption.textContent = caption;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = GALLERY_ITEMS.map((item, idx) => `
+        <figure class="group bg-white border border-[#E6DFD3] rounded-2xl overflow-hidden shadow-sm cursor-pointer" data-idx="${idx}">
+          <div class="aspect-[16/10] overflow-hidden bg-[#181B20] relative">
+            <img
+              referrerpolicy="no-referrer"
+              src="${item.src}"
+              alt="${item.caption}"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              data-gallery-img="1"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-semibold">${item.tag}</span>
+          </div>
+          <figcaption class="p-4 text-sm text-[#2D333B] font-medium">${item.caption}</figcaption>
+        </figure>
+      `).join('');
+
+      grid.querySelectorAll('img[data-gallery-img]').forEach(img => {
+        img.addEventListener('error', () => {
+          img.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-gray-400 p-4 text-center">Архівне зображення тимчасово недоступне</div>';
+        });
+      });
+
+      grid.querySelectorAll('figure').forEach(fig => {
+        fig.addEventListener('click', () => {
+          const item = GALLERY_ITEMS[Number(fig.dataset.idx)];
+          openLightbox(item.src, item.caption);
+        });
+      });
+    }
+
+    // 8. Video playlist
+    function renderVideos(activeId) {
+      const list = document.getElementById('video-playlist');
+      list.innerHTML = VIDEOS.map(v => {
+        const active = v.id === activeId;
+        return `
+          <button type="button" data-vid="${v.id}" class="vid-btn text-left p-3 rounded-xl border transition-colors ${active ? 'bg-[#9E3B2B]/25 border-[#9E3B2B] text-white' : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'}">
+            <div class="text-xs font-semibold line-clamp-1">${v.title}</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">${v.channel} · ${v.duration}</div>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.vid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = VIDEOS.find(item => item.id === btn.dataset.vid);
+          if (!v) return;
+          document.getElementById('yt-player').src = 'https://www.youtube.com/embed/' + v.id;
+          document.getElementById('yt-current-title').textContent = v.title;
+          document.getElementById('yt-current-meta').textContent = v.channel + ' · ' + v.duration;
+          document.getElementById('yt-external-link').href = 'https://www.youtube.com/watch?v=' + v.id;
+          renderVideos(v.id);
+        });
+      });
+    }
+
+    // Initialize app
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTimeline('all');
+      renderArchTab('arch');
+      renderPeople('all');
+      renderGallery();
+      renderVideos(VIDEOS[0].id);
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
+```
